@@ -50,7 +50,8 @@ inline HashOut HashOutFromUint64Array(const std::array<uint64_t, OUT>& arr) {
 
 inline HashOut EmptyHashOut() { return {}; }
 
-inline HashOut HashOutFromLittleEndianBytes(const std::array<uint8_t, Goldilocks::kBytes * OUT>& b) {
+inline HashOut HashOutFromLittleEndianBytes(
+    const std::array<uint8_t, Goldilocks::kBytes * OUT>& b) {
   HashOut h;
   for (size_t i = 0; i < OUT; ++i) {
     h.limbs[i] = Goldilocks::from_little_endian(&b[i * Goldilocks::kBytes], Goldilocks::kBytes);
@@ -133,10 +134,9 @@ inline const std::array<Goldilocks, ROUNDS_P> INTERNAL_CONSTANTS = {
     Goldilocks(14047056970978379368ULL), Goldilocks(838728605080212101ULL)};
 
 inline const std::array<uint64_t, WIDTH> MATRIX_DIAG_12_U64 = {
-    0xc3b6c08e23ba9300ULL, 0xd84b5de94a324fb6ULL, 0x0d0c371c5b35b84fULL,
-    0x7964f570e7188037ULL, 0x5daf18bbd996604bULL, 0x6743bc47b9595257ULL,
-    0x5528b9362c59bb70ULL, 0xac45e25b7127b68bULL, 0xa2077d7dfbb606b5ULL,
-    0xf3faac6faee378aeULL, 0x0c6388b51545e883ULL, 0xd27dbb6944917b60ULL};
+    0xc3b6c08e23ba9300ULL, 0xd84b5de94a324fb6ULL, 0x0d0c371c5b35b84fULL, 0x7964f570e7188037ULL,
+    0x5daf18bbd996604bULL, 0x6743bc47b9595257ULL, 0x5528b9362c59bb70ULL, 0xac45e25b7127b68bULL,
+    0xa2077d7dfbb606b5ULL, 0xf3faac6faee378aeULL, 0x0c6388b51545e883ULL, 0xd27dbb6944917b60ULL};
 
 inline void sboxP(size_t index, State& state);
 inline void sbox(State& state);
@@ -177,9 +177,7 @@ inline HashOut HashNToHashNoPad(const std::vector<Goldilocks>& input) {
   return h;
 }
 
-inline HashOut HashNoPad(const std::vector<Goldilocks>& input) {
-  return HashNToHashNoPad(input);
-}
+inline HashOut HashNoPad(const std::vector<Goldilocks>& input) { return HashNToHashNoPad(input); }
 
 inline GoldilocksQuintic HashToQuinticExtension(const std::vector<Goldilocks>& input) {
   auto res = HashNToMNoPad(input, 5);
@@ -256,9 +254,7 @@ inline void addRC(State& state, size_t round) {
   for (size_t i = 0; i < WIDTH; ++i) state[i] = state[i] + EXTERNAL_CONSTANTS[round][i];
 }
 
-inline void addRCI(State& state, size_t round) {
-  state[0] = state[0] + INTERNAL_CONSTANTS[round];
-}
+inline void addRCI(State& state, size_t round) { state[0] = state[0] + INTERNAL_CONSTANTS[round]; }
 
 inline void fullRounds(State& state, size_t start) {
   for (size_t r = start; r < start + ROUNDS_F_HALF; ++r) {
@@ -312,4 +308,3 @@ class Poseidon2Digest {
 
 }  // namespace poseidon2
 }  // namespace poseidon
-

@@ -9,18 +9,16 @@
 using poseidon::ECgFp5Scalar;
 
 TEST(ECgFp5ScalarTest, Serdes) {
-  ECgFp5Scalar s(6950590877883398434ULL, 17178336263794770543ULL,
-                 11012823478139181320ULL, 16445091359523510936ULL,
-                 5882925226143600273ULL);
+  ECgFp5Scalar s(6950590877883398434ULL, 17178336263794770543ULL, 11012823478139181320ULL,
+                 16445091359523510936ULL, 5882925226143600273ULL);
   auto le = s.ToLittleEndianBytes();
   auto s2 = ECgFp5Scalar::FromLittleEndianBytes(le.data(), le.size());
   EXPECT_TRUE(s.Equals(s2));
 }
 
 TEST(ECgFp5ScalarTest, SplitTo4BitLimbs) {
-  ECgFp5Scalar s(6950590877883398434ULL, 17178336263794770543ULL,
-                 11012823478139181320ULL, 16445091359523510936ULL,
-                 5882925226143600273ULL);
+  ECgFp5Scalar s(6950590877883398434ULL, 17178336263794770543ULL, 11012823478139181320ULL,
+                 16445091359523510936ULL, 5882925226143600273ULL);
   auto limbs = s.SplitTo4BitLimbs();
   std::array<uint8_t, 80> expected{};
   expected[0] = 2;
@@ -110,23 +108,20 @@ TEST(ECgFp5ScalarTest, SplitTo4BitLimbs) {
 }
 
 TEST(ECgFp5ScalarTest, AddInner) {
-  ECgFp5Scalar s1(0xFFFFFFFFFFFFFFFFULL, 0xFFFFFFFFFFFFFFFFULL,
-                  0xFFFFFFFFFFFFFFFFULL, 0xFFFFFFFFFFFFFFFFULL,
-                  0xFFFFFFFFFFFFFFFFULL);
-  ECgFp5Scalar s2(0xFFFFFFFFFeeFFFULL, 12312321312ULL, 0xFFFFFFFFFFFFFFFFULL,
-                  0xFFFFFFacdFFFFFULL, 0xbcaFFFFFFFFFFFFFULL);
+  ECgFp5Scalar s1(0xFFFFFFFFFFFFFFFFULL, 0xFFFFFFFFFFFFFFFFULL, 0xFFFFFFFFFFFFFFFFULL,
+                  0xFFFFFFFFFFFFFFFFULL, 0xFFFFFFFFFFFFFFFFULL);
+  ECgFp5Scalar s2(0xFFFFFFFFFeeFFFULL, 12312321312ULL, 0xFFFFFFFFFFFFFFFFULL, 0xFFFFFFacdFFFFFULL,
+                  0xbcaFFFFFFFFFFFFFULL);
   auto r = s1.AddInner(s2);
-  ECgFp5Scalar expected(0xfffffffffeeffeULL, 0x2dddf1d20ULL,
-                        0xffffffffffffffffULL, 0xffffffacdfffffULL,
-                        0xbcafffffffffffffULL);
+  ECgFp5Scalar expected(0xfffffffffeeffeULL, 0x2dddf1d20ULL, 0xffffffffffffffffULL,
+                        0xffffffacdfffffULL, 0xbcafffffffffffffULL);
   EXPECT_TRUE(r.Equals(expected));
 }
 
 TEST(ECgFp5ScalarTest, SubInner) {
   ECgFp5Scalar zero;
-  ECgFp5Scalar all1(0xFFFFFFFFFFFFFFFFULL, 0xFFFFFFFFFFFFFFFFULL,
-                    0xFFFFFFFFFFFFFFFFULL, 0xFFFFFFFFFFFFFFFFULL,
-                    0xFFFFFFFFFFFFFFFFULL);
+  ECgFp5Scalar all1(0xFFFFFFFFFFFFFFFFULL, 0xFFFFFFFFFFFFFFFFULL, 0xFFFFFFFFFFFFFFFFULL,
+                    0xFFFFFFFFFFFFFFFFULL, 0xFFFFFFFFFFFFFFFFULL);
   auto [res, carry] = zero.SubInner(all1);
   ECgFp5Scalar expected(1, 0, 0, 0, 0);
   EXPECT_TRUE(res.Equals(expected));
@@ -135,9 +130,8 @@ TEST(ECgFp5ScalarTest, SubInner) {
 
 TEST(ECgFp5ScalarTest, AddSub) {
   ECgFp5Scalar a(1, 2, 0, 0, 0);
-  ECgFp5Scalar b(0xFFFFFFFFFFFFFFFFULL, 0xFFFFFFFFFFFFFFFFULL,
-                 0xFFFFFFFFFFFFFFFFULL, 0xFFFFFFFFFFFFFFFFULL,
-                 0xFFFFFFFFFFFFFFFFULL);
+  ECgFp5Scalar b(0xFFFFFFFFFFFFFFFFULL, 0xFFFFFFFFFFFFFFFFULL, 0xFFFFFFFFFFFFFFFFULL,
+                 0xFFFFFFFFFFFFFFFFULL, 0xFFFFFFFFFFFFFFFFULL);
   auto res = a.Sub(b);
   std::array<uint64_t, 5> expected = {0xe80fd996948bffe3ULL, 0xe8885c39d724a09eULL,
                                       0x7fffffe6cfb80639ULL, 0x7ffffff100000016ULL,
@@ -150,9 +144,8 @@ TEST(ECgFp5ScalarTest, AddSub) {
 
 TEST(ECgFp5ScalarTest, Select) {
   ECgFp5Scalar a0(1, 2, 3, 4, 5);
-  ECgFp5Scalar a1(0xFFFFFFFFFFFFFFFFULL, 0xFFFFFFFFFFFFFFFEULL,
-                  0xFFFFFFFFFFFFFFFDULL, 0xFFFFFFFFFFFFFFFCULL,
-                  0xFFFFFFFFFFFFFFFBULL);
+  ECgFp5Scalar a1(0xFFFFFFFFFFFFFFFFULL, 0xFFFFFFFFFFFFFFFEULL, 0xFFFFFFFFFFFFFFFDULL,
+                  0xFFFFFFFFFFFFFFFCULL, 0xFFFFFFFFFFFFFFFBULL);
   auto r0 = ECgFp5Scalar::Select(false, a0, a1);
   EXPECT_TRUE(r0.Equals(a0));
   auto r1 = ECgFp5Scalar::Select(true, a0, a1);
@@ -161,9 +154,8 @@ TEST(ECgFp5ScalarTest, Select) {
 
 TEST(ECgFp5ScalarTest, MontyMulAndMul) {
   ECgFp5Scalar s1(1, 2, 3, 4, 5);
-  ECgFp5Scalar s2(0xFFFFFFFFFFFFFFFFULL, 0xFFFFFFFFFFFFFFFFULL,
-                  0xFFFFFFFFFFFFFFFFULL, 0xFFFFFFFFFFFFFFFFULL,
-                  0xFFFFFFFFFFFFFFFFULL);
+  ECgFp5Scalar s2(0xFFFFFFFFFFFFFFFFULL, 0xFFFFFFFFFFFFFFFFULL, 0xFFFFFFFFFFFFFFFFULL,
+                  0xFFFFFFFFFFFFFFFFULL, 0xFFFFFFFFFFFFFFFFULL);
   auto r = s1.MontyMul(s2);
   std::array<uint64_t, 5> expected = {10974894505036100890ULL, 7458803775930281466ULL,
                                       744239893213209819ULL, 3396127080529349464ULL,
@@ -171,9 +163,8 @@ TEST(ECgFp5ScalarTest, MontyMulAndMul) {
   auto rlimbs = r.limbs();
   for (size_t i = 0; i < 5; ++i) EXPECT_EQ(rlimbs[i], expected[i]) << "idx=" << i;
 
-  ECgFp5Scalar s_all(0xFFFFFFFFFFFFFFFFULL, 0xFFFFFFFFFFFFFFFFULL,
-                     0xFFFFFFFFFFFFFFFFULL, 0xFFFFFFFFFFFFFFFFULL,
-                     0xFFFFFFFFFFFFFFFFULL);
+  ECgFp5Scalar s_all(0xFFFFFFFFFFFFFFFFULL, 0xFFFFFFFFFFFFFFFFULL, 0xFFFFFFFFFFFFFFFFULL,
+                     0xFFFFFFFFFFFFFFFFULL, 0xFFFFFFFFFFFFFFFFULL);
   auto r2 = s_all.Mul(s_all);
   std::array<uint64_t, 5> expected2 = {471447996674510360ULL, 3520142298321118626ULL,
                                        17240611161823899731ULL, 5610669884293437850ULL,
@@ -198,4 +189,3 @@ TEST(ECgFp5ScalarTest, RecodeSigned) {
     }
   }
 }
-

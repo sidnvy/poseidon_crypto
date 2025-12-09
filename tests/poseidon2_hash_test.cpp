@@ -1,23 +1,23 @@
+#include "poseidon/poseidon2_hash.h"
+
 #include <gtest/gtest.h>
 
 #include <array>
 #include <limits>
 #include <vector>
 
-#include "poseidon/poseidon2_hash.h"
-
 using poseidon::Goldilocks;
+using poseidon::poseidon2::HashNoPad;
 using poseidon::poseidon2::HashNToHashNoPad;
 using poseidon::poseidon2::HashNToMNoPad;
 using poseidon::poseidon2::HashNToOne;
-using poseidon::poseidon2::HashNoPad;
 using poseidon::poseidon2::HashOut;
 using poseidon::poseidon2::HashOutFromLittleEndianBytes;
 using poseidon::poseidon2::HashOutFromUint64Array;
 using poseidon::poseidon2::HashToQuinticExtension;
 using poseidon::poseidon2::HashTwoToOne;
-using poseidon::poseidon2::Poseidon2Digest;
 using poseidon::poseidon2::Permute;
+using poseidon::poseidon2::Poseidon2Digest;
 using poseidon::poseidon2::State;
 using poseidon::poseidon2::WIDTH;
 
@@ -94,17 +94,22 @@ TEST(Poseidon2Test, DigestMatchesManual) {
 
 TEST(Poseidon2Test, HashNToHashNoPadMatchesVector) {
   auto res = HashNToHashNoPad({
-      Goldilocks(11295517158488612626ULL), Goldilocks(10669470463693797151ULL),
-      Goldilocks(17232114065640264171ULL), Goldilocks(4175927072186299193ULL),
-      Goldilocks(13985285184240204531ULL), Goldilocks(7901017084268693144ULL),
-      Goldilocks(4326299618263946178ULL),  Goldilocks(14787024750292535041ULL),
-      Goldilocks(894520636503353046ULL),   Goldilocks(12556655399058578835ULL),
-      Goldilocks(3097737892474696200ULL),  Goldilocks(7515335668060050861ULL),
+      Goldilocks(11295517158488612626ULL),
+      Goldilocks(10669470463693797151ULL),
+      Goldilocks(17232114065640264171ULL),
+      Goldilocks(4175927072186299193ULL),
+      Goldilocks(13985285184240204531ULL),
+      Goldilocks(7901017084268693144ULL),
+      Goldilocks(4326299618263946178ULL),
+      Goldilocks(14787024750292535041ULL),
+      Goldilocks(894520636503353046ULL),
+      Goldilocks(12556655399058578835ULL),
+      Goldilocks(3097737892474696200ULL),
+      Goldilocks(7515335668060050861ULL),
   });
 
-  HashOut expected = HashOutFromUint64Array(
-      {15396602476382546759ULL, 12422280135166335470ULL, 8165681190607828974ULL,
-       3475588160239961712ULL});
+  HashOut expected = HashOutFromUint64Array({15396602476382546759ULL, 12422280135166335470ULL,
+                                             8165681190607828974ULL, 3475588160239961712ULL});
   for (size_t i = 0; i < 4; ++i) {
     EXPECT_EQ(res[i], expected[i]);
   }
@@ -112,14 +117,15 @@ TEST(Poseidon2Test, HashNToHashNoPadMatchesVector) {
 
 TEST(Poseidon2Test, HashNToHashNoPadLarge) {
   auto res = HashNToHashNoPad({
-      Goldilocks(Goldilocks::kMod + 1), Goldilocks(Goldilocks::kMod + 2),
-      Goldilocks(Goldilocks::kMod + 3), Goldilocks(std::numeric_limits<uint64_t>::max()),
+      Goldilocks(Goldilocks::kMod + 1),
+      Goldilocks(Goldilocks::kMod + 2),
+      Goldilocks(Goldilocks::kMod + 3),
+      Goldilocks(std::numeric_limits<uint64_t>::max()),
       Goldilocks(std::numeric_limits<uint64_t>::max() - 1),
   });
 
-  HashOut expected = HashOutFromUint64Array(
-      {14216040864787980138ULL, 17275303675000904868ULL, 11831395338463193314ULL,
-       281267649235863375ULL});
+  HashOut expected = HashOutFromUint64Array({14216040864787980138ULL, 17275303675000904868ULL,
+                                             11831395338463193314ULL, 281267649235863375ULL});
 
   for (size_t i = 0; i < 4; ++i) {
     EXPECT_EQ(res[i], expected[i]);
@@ -127,16 +133,13 @@ TEST(Poseidon2Test, HashNToHashNoPadLarge) {
 }
 
 TEST(Poseidon2Test, HashTwoToOne) {
-  HashOut input1 = HashOutFromUint64Array(
-      {3777312593917610528ULL, 6858608920877200812ULL, 5269611035257552853ULL,
-       10607733449481270434ULL});
-  HashOut input2 = HashOutFromUint64Array(
-      {10355703322562521155ULL, 1039917189921776884ULL, 10844249567941924238ULL,
-       14291130953945924124ULL});
+  HashOut input1 = HashOutFromUint64Array({3777312593917610528ULL, 6858608920877200812ULL,
+                                           5269611035257552853ULL, 10607733449481270434ULL});
+  HashOut input2 = HashOutFromUint64Array({10355703322562521155ULL, 1039917189921776884ULL,
+                                           10844249567941924238ULL, 14291130953945924124ULL});
 
-  HashOut expected = HashOutFromUint64Array(
-      {1453933811752520343ULL, 16186418140372484281ULL, 9207215809524681813ULL,
-       10182182911172027974ULL});
+  HashOut expected = HashOutFromUint64Array({1453933811752520343ULL, 16186418140372484281ULL,
+                                             9207215809524681813ULL, 10182182911172027974ULL});
 
   auto res = HashTwoToOne(input1, input2);
   for (size_t i = 0; i < 4; ++i) {
@@ -147,21 +150,26 @@ TEST(Poseidon2Test, HashTwoToOne) {
 TEST(Poseidon2Test, HashNToOneChain) {
   std::vector<HashOut> hashIns;
   hashIns.push_back(HashNToHashNoPad({
-      Goldilocks(18231458557829081414ULL), Goldilocks(16449039301999856654ULL),
-      Goldilocks(14758090268883299362ULL), Goldilocks(10271725147130672875ULL),
-      Goldilocks(6253304685402495037ULL),  Goldilocks(16079709420464120062ULL),
-      Goldilocks(10838593640248082543ULL), Goldilocks(2974225335734585509ULL),
-      Goldilocks(6365466669981419503ULL),  Goldilocks(12964544245312854826ULL),
-      Goldilocks(3161534615047618958ULL),  Goldilocks(15109271288782125222ULL),
+      Goldilocks(18231458557829081414ULL),
+      Goldilocks(16449039301999856654ULL),
+      Goldilocks(14758090268883299362ULL),
+      Goldilocks(10271725147130672875ULL),
+      Goldilocks(6253304685402495037ULL),
+      Goldilocks(16079709420464120062ULL),
+      Goldilocks(10838593640248082543ULL),
+      Goldilocks(2974225335734585509ULL),
+      Goldilocks(6365466669981419503ULL),
+      Goldilocks(12964544245312854826ULL),
+      Goldilocks(3161534615047618958ULL),
+      Goldilocks(15109271288782125222ULL),
   }));
   for (int i = 1; i < 12; ++i) {
     hashIns.push_back(HashTwoToOne(hashIns.back(), hashIns.back()));
   }
 
   auto res = HashNToOne(hashIns);
-  HashOut expected = HashOutFromUint64Array(
-      {3346041518891302234ULL, 10181430332820953144ULL, 14852547783810217847ULL,
-       17043509806476508794ULL});
+  HashOut expected = HashOutFromUint64Array({3346041518891302234ULL, 10181430332820953144ULL,
+                                             14852547783810217847ULL, 17043509806476508794ULL});
 
   for (size_t i = 0; i < 4; ++i) {
     EXPECT_EQ(res[i], expected[i]);
@@ -170,9 +178,12 @@ TEST(Poseidon2Test, HashNToOneChain) {
 
 TEST(Poseidon2Test, HashToQuinticExtension) {
   auto result = HashToQuinticExtension({
-      Goldilocks(3451004116618606032ULL),  Goldilocks(11263134342958518251ULL),
-      Goldilocks(10957204882857370932ULL), Goldilocks(5369763041201481933ULL),
-      Goldilocks(7695734348563036858ULL),  Goldilocks(1393419330378128434ULL),
+      Goldilocks(3451004116618606032ULL),
+      Goldilocks(11263134342958518251ULL),
+      Goldilocks(10957204882857370932ULL),
+      Goldilocks(5369763041201481933ULL),
+      Goldilocks(7695734348563036858ULL),
+      Goldilocks(1393419330378128434ULL),
       Goldilocks(7387917082382606332ULL),
   });
 
@@ -184,4 +195,3 @@ TEST(Poseidon2Test, HashToQuinticExtension) {
     EXPECT_EQ(limbs[i], Goldilocks(expected[i])) << "idx=" << i;
   }
 }
-

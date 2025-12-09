@@ -1,11 +1,12 @@
-// Quintic extension field over Goldilocks: F_p^5 with basis (1, u, u^2, u^3, u^4).
+// Quintic extension field over Goldilocks: F_p^5 with basis (1, u, u^2, u^3,
+// u^4).
 #pragma once
-
-#include "poseidon/goldilocks.h"
 
 #include <array>
 #include <optional>
 #include <vector>
+
+#include "poseidon/goldilocks.h"
 
 namespace poseidon {
 
@@ -14,28 +15,24 @@ class GoldilocksQuintic {
   static constexpr size_t kDegree = 5;
   static constexpr size_t kBytes = Goldilocks::kBytes * kDegree;
 
-  GoldilocksQuintic() : limbs_{Goldilocks::Zero(), Goldilocks::Zero(),
-                               Goldilocks::Zero(), Goldilocks::Zero(),
-                               Goldilocks::Zero()} {}
-  explicit GoldilocksQuintic(const std::array<Goldilocks, kDegree>& limbs)
-      : limbs_(limbs) {}
+  GoldilocksQuintic()
+      : limbs_{Goldilocks::Zero(), Goldilocks::Zero(), Goldilocks::Zero(), Goldilocks::Zero(),
+               Goldilocks::Zero()} {}
+  explicit GoldilocksQuintic(const std::array<Goldilocks, kDegree>& limbs) : limbs_(limbs) {}
 
   static GoldilocksQuintic Zero() { return GoldilocksQuintic(); }
   static GoldilocksQuintic One() {
-    return GoldilocksQuintic(
-        {Goldilocks::One(), Goldilocks::Zero(), Goldilocks::Zero(),
-         Goldilocks::Zero(), Goldilocks::Zero()});
+    return GoldilocksQuintic({Goldilocks::One(), Goldilocks::Zero(), Goldilocks::Zero(),
+                              Goldilocks::Zero(), Goldilocks::Zero()});
   }
   static GoldilocksQuintic Two() { return FromUint64Array({2, 0, 0, 0, 0}); }
   static GoldilocksQuintic FromBase(const Goldilocks& f0) {
-    return GoldilocksQuintic({f0, Goldilocks::Zero(), Goldilocks::Zero(),
-                              Goldilocks::Zero(), Goldilocks::Zero()});
+    return GoldilocksQuintic(
+        {f0, Goldilocks::Zero(), Goldilocks::Zero(), Goldilocks::Zero(), Goldilocks::Zero()});
   }
-  static GoldilocksQuintic FromUint64Array(
-      const std::array<uint64_t, kDegree>& v) {
-    return GoldilocksQuintic({Goldilocks(v[0]), Goldilocks(v[1]),
-                              Goldilocks(v[2]), Goldilocks(v[3]),
-                              Goldilocks(v[4])});
+  static GoldilocksQuintic FromUint64Array(const std::array<uint64_t, kDegree>& v) {
+    return GoldilocksQuintic(
+        {Goldilocks(v[0]), Goldilocks(v[1]), Goldilocks(v[2]), Goldilocks(v[3]), Goldilocks(v[4])});
   }
 
   std::array<Goldilocks, kDegree> limbs() const { return limbs_; }
@@ -46,9 +43,7 @@ class GoldilocksQuintic {
     }
     return true;
   }
-  bool operator==(const GoldilocksQuintic& rhs) const {
-    return limbs_ == rhs.limbs_;
-  }
+  bool operator==(const GoldilocksQuintic& rhs) const { return limbs_ == rhs.limbs_; }
   bool operator!=(const GoldilocksQuintic& rhs) const { return !(*this == rhs); }
 
   GoldilocksQuintic operator+(const GoldilocksQuintic& rhs) const {
@@ -182,9 +177,7 @@ class GoldilocksQuintic {
     return res;
   }
 
-  GoldilocksQuintic frobenius(int count = 1) const {
-    return repeated_frobenius(count);
-  }
+  GoldilocksQuintic frobenius(int count = 1) const { return repeated_frobenius(count); }
 
   GoldilocksQuintic repeated_frobenius(int count) const {
     if (count == 0) return *this;
@@ -205,11 +198,11 @@ class GoldilocksQuintic {
   }
 
   Goldilocks legendre() const {
+    if (is_zero()) return Goldilocks::Zero();
     GoldilocksQuintic frob1 = frobenius();
     GoldilocksQuintic frob2 = frob1.frobenius();
     GoldilocksQuintic frob1_times_frob2 = frob1 * frob2;
-    GoldilocksQuintic frob2_frob1_times_frob2 =
-        frob1_times_frob2.repeated_frobenius(2);
+    GoldilocksQuintic frob2_frob1_times_frob2 = frob1_times_frob2.repeated_frobenius(2);
     GoldilocksQuintic xr_ext = (*this) * frob1_times_frob2 * frob2_frob1_times_frob2;
     Goldilocks xr = xr_ext.limbs_[0];
     Goldilocks xr31 = xr.pow2(31);
@@ -260,8 +253,8 @@ class GoldilocksQuintic {
       const std::array<uint8_t, kBytes>& in) {
     std::array<Goldilocks, kDegree> limbs{};
     for (size_t i = 0; i < kDegree; ++i) {
-      limbs[i] = Goldilocks::from_little_endian(
-          in.data() + i * Goldilocks::kBytes, Goldilocks::kBytes);
+      limbs[i] =
+          Goldilocks::from_little_endian(in.data() + i * Goldilocks::kBytes, Goldilocks::kBytes);
     }
     return GoldilocksQuintic(limbs);
   }
@@ -283,16 +276,13 @@ class GoldilocksQuintic {
 };
 
 // Convenience helpers mirroring Go API
-inline GoldilocksQuintic Add(const GoldilocksQuintic& a,
-                             const GoldilocksQuintic& b) {
+inline GoldilocksQuintic Add(const GoldilocksQuintic& a, const GoldilocksQuintic& b) {
   return a + b;
 }
-inline GoldilocksQuintic Sub(const GoldilocksQuintic& a,
-                             const GoldilocksQuintic& b) {
+inline GoldilocksQuintic Sub(const GoldilocksQuintic& a, const GoldilocksQuintic& b) {
   return a - b;
 }
-inline GoldilocksQuintic Mul(const GoldilocksQuintic& a,
-                             const GoldilocksQuintic& b) {
+inline GoldilocksQuintic Mul(const GoldilocksQuintic& a, const GoldilocksQuintic& b) {
   return a * b;
 }
 inline GoldilocksQuintic Square(const GoldilocksQuintic& a) { return a.square(); }
@@ -300,4 +290,3 @@ inline GoldilocksQuintic Double(const GoldilocksQuintic& a) { return a.dbl(); }
 inline GoldilocksQuintic Neg(const GoldilocksQuintic& a) { return a.neg(); }
 
 }  // namespace poseidon
-

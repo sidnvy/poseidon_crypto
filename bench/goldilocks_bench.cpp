@@ -1,4 +1,5 @@
 #include <benchmark/benchmark.h>
+
 #include <fstream>
 #include <random>
 #include <sstream>
@@ -108,4 +109,3 @@ static void BM_PoseidonHashVectors(benchmark::State& state) {
 BENCHMARK(BM_PoseidonHashVectors);
 
 BENCHMARK_MAIN();
-

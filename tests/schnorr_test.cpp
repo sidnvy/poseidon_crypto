@@ -1,20 +1,20 @@
+#include "poseidon/schnorr.h"
+
 #include <gtest/gtest.h>
 
 #include <limits>
 #include <random>
 
-#include "poseidon/schnorr.h"
-
 using poseidon::ECgFp5Scalar;
 using poseidon::Goldilocks;
 using poseidon::GoldilocksQuintic;
+using poseidon::IsSchnorrSignatureValid;
+using poseidon::SampleScalarCrypto;
 using poseidon::SchnorrPkFromSk;
+using poseidon::SchnorrSignature;
 using poseidon::SchnorrSignHashedMessage;
 using poseidon::SchnorrSignHashedMessageWithK;
-using poseidon::SchnorrSignature;
-using poseidon::SampleScalarCrypto;
 using poseidon::Validate;
-using poseidon::IsSchnorrSignatureValid;
 
 namespace {
 
@@ -126,4 +126,3 @@ TEST(SchnorrTest, BytesRoundtrip) {
   std::vector<uint8_t> hm_vec(hm_bytes.begin(), hm_bytes.end());
   EXPECT_TRUE(Validate(pk_vec, hm_vec, sig_bytes));
 }
-

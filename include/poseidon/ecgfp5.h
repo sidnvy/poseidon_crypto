@@ -96,9 +96,9 @@ class ECgFp5Scalar {
   static ECgFp5Scalar One() { return ECgFp5Scalar(std::array<uint64_t, 5>{1, 0, 0, 0, 0}); }
   static ECgFp5Scalar Two() { return ECgFp5Scalar(std::array<uint64_t, 5>{2, 0, 0, 0, 0}); }
   static ECgFp5Scalar NegOne() {
-    return ECgFp5Scalar(std::array<uint64_t, 5>{
-        0xE80FD996948BFFE0ULL, 0xE8885C39D724A09CULL, 0x7FFFFFE6CFB80639ULL,
-        0x7FFFFFF100000016ULL, 0x7FFFFFFD80000007ULL});
+    return ECgFp5Scalar(std::array<uint64_t, 5>{0xE80FD996948BFFE0ULL, 0xE8885C39D724A09CULL,
+                                                0x7FFFFFE6CFB80639ULL, 0x7FFFFFF100000016ULL,
+                                                0x7FFFFFFD80000007ULL});
   }
 
   const std::array<uint64_t, 5>& limbs() const { return limbs_; }
@@ -129,8 +129,7 @@ class ECgFp5Scalar {
     ECgFp5Scalar r;
     uint64_t c = 0;
     for (size_t i = 0; i < 5; ++i) {
-      unsigned __int128 s =
-          static_cast<unsigned __int128>(limbs_[i]) + a.limbs_[i] + c;
+      unsigned __int128 s = static_cast<unsigned __int128>(limbs_[i]) + a.limbs_[i] + c;
       r.limbs_[i] = static_cast<uint64_t>(s);
       c = static_cast<uint64_t>(s >> 64);
     }
@@ -151,8 +150,7 @@ class ECgFp5Scalar {
     return {r, c != 0};
   }
 
-  static ECgFp5Scalar Select(bool cond, const ECgFp5Scalar& a0,
-                             const ECgFp5Scalar& a1) {
+  static ECgFp5Scalar Select(bool cond, const ECgFp5Scalar& a0, const ECgFp5Scalar& a1) {
     uint64_t m = cond ? ~uint64_t{0} : 0;
     ECgFp5Scalar r;
     for (size_t i = 0; i < 5; ++i) {
@@ -175,9 +173,7 @@ class ECgFp5Scalar {
 
   ECgFp5Scalar Neg() const { return ECgFp5Scalar().Sub(*this); }
 
-  ECgFp5Scalar Mul(const ECgFp5Scalar& rhs) const {
-    return MontyMul(kR2()).MontyMul(rhs);
-  }
+  ECgFp5Scalar Mul(const ECgFp5Scalar& rhs) const { return MontyMul(kR2()).MontyMul(rhs); }
 
   ECgFp5Scalar Square() const { return Mul(*this); }
 
@@ -232,8 +228,8 @@ class ECgFp5Scalar {
     RecodeSignedFromLimbs(limbs_, ss, w);
   }
 
-  static void RecodeSignedFromLimbs(const std::array<uint64_t, 5>& limbs,
-                                    std::vector<int32_t>& ss, int32_t w) {
+  static void RecodeSignedFromLimbs(const std::array<uint64_t, 5>& limbs, std::vector<int32_t>& ss,
+                                    int32_t w) {
     std::fill(ss.begin(), ss.end(), 0);
     uint64_t acc = 0;
     int32_t acc_len = 0;
@@ -279,17 +275,17 @@ class ECgFp5Scalar {
 
  private:
   static ECgFp5Scalar kN() {
-    return ECgFp5Scalar(std::array<uint64_t, 5>{
-        0xE80FD996948BFFE1ULL, 0xE8885C39D724A09CULL, 0x7FFFFFE6CFB80639ULL,
-        0x7FFFFFF100000016ULL, 0x7FFFFFFD80000007ULL});
+    return ECgFp5Scalar(std::array<uint64_t, 5>{0xE80FD996948BFFE1ULL, 0xE8885C39D724A09CULL,
+                                                0x7FFFFFE6CFB80639ULL, 0x7FFFFFF100000016ULL,
+                                                0x7FFFFFFD80000007ULL});
   }
 
   static constexpr uint64_t kN0I() { return 0xD78BEF72057B7BDFULL; }
 
   static ECgFp5Scalar kR2() {
-    return ECgFp5Scalar(std::array<uint64_t, 5>{
-        0xA01001DCE33DC739ULL, 0x6C3228D33F62ACCFULL, 0xD1D796CC91CF8525ULL,
-        0xAADFFF5D1574C1D8ULL, 0x4ACA13B28CA251F5ULL});
+    return ECgFp5Scalar(std::array<uint64_t, 5>{0xA01001DCE33DC739ULL, 0x6C3228D33F62ACCFULL,
+                                                0xD1D796CC91CF8525ULL, 0xAADFFF5D1574C1D8ULL,
+                                                0x4ACA13B28CA251F5ULL});
   }
 
   std::array<uint64_t, 5> limbs_;
@@ -321,8 +317,8 @@ inline const GoldilocksQuintic& FP5_TWO() {
   return two;
 }
 inline const GoldilocksQuintic& A_WEIERSTRASS() {
-  static const GoldilocksQuintic a = GoldilocksQuintic::FromUint64Array(
-      {6148914689804861439ULL, 263, 0, 0, 0});
+  static const GoldilocksQuintic a =
+      GoldilocksQuintic::FromUint64Array({6148914689804861439ULL, 263, 0, 0, 0});
   return a;
 }
 
@@ -366,27 +362,24 @@ struct ECgFp5Point {
         z(GoldilocksQuintic::One()),
         u(GoldilocksQuintic::Zero()),
         t(GoldilocksQuintic::One()) {}
-  ECgFp5Point(const GoldilocksQuintic& x_, const GoldilocksQuintic& z_,
-              const GoldilocksQuintic& u_, const GoldilocksQuintic& t_)
+  ECgFp5Point(const GoldilocksQuintic& x_, const GoldilocksQuintic& z_, const GoldilocksQuintic& u_,
+              const GoldilocksQuintic& t_)
       : x(x_), z(z_), u(u_), t(t_) {}
 
   static ECgFp5Point Neutral() { return ECgFp5Point(); }
 
   bool IsNeutral() const { return u.is_zero(); }
 
-  bool Equals(const ECgFp5Point& rhs) const {
-    return (u * rhs.t) == (rhs.u * t);
-  }
+  bool Equals(const ECgFp5Point& rhs) const { return (u * rhs.t) == (rhs.u * t); }
 
   GoldilocksQuintic Encode() const { return t * u.inv_or_zero(); }
 
   static ECgFp5Point Generator() {
-    return ECgFp5Point(
-        GoldilocksQuintic::FromUint64Array(
-            {12883135586176881569ULL, 4356519642755055268ULL, 5248930565894896907ULL,
-             2165973894480315022ULL, 2448410071095648785ULL}),
-        GoldilocksQuintic::One(), GoldilocksQuintic::One(),
-        GoldilocksQuintic::FromUint64Array({4, 0, 0, 0, 0}));
+    return ECgFp5Point(GoldilocksQuintic::FromUint64Array(
+                           {12883135586176881569ULL, 4356519642755055268ULL, 5248930565894896907ULL,
+                            2165973894480315022ULL, 2448410071095648785ULL}),
+                       GoldilocksQuintic::One(), GoldilocksQuintic::One(),
+                       GoldilocksQuintic::FromUint64Array({4, 0, 0, 0, 0}));
   }
 
   ECgFp5Point Add(const ECgFp5Point& rhs) const;
@@ -528,10 +521,7 @@ inline ECgFp5Point ECgFp5Point::AddAffine(const AffinePoint& rhs) const {
   auto t9 = t3 * (t5 * B_MUL2_E() + (t7 + t7));
   auto t10 = (t4 + (t3 + t3)) * (t5 + t7);
 
-  return ECgFp5Point{(t10 - t8) * B_E(),
-                     t8 - t9,
-                     t6 * (t2 * B_E() - t1v),
-                     t8 + t9};
+  return ECgFp5Point{(t10 - t8) * B_E(), t8 - t9, t6 * (t2 * B_E() - t1v), t8 + t9};
 }
 
 inline void ECgFp5Point::SetDouble() {
@@ -551,8 +541,7 @@ inline void ECgFp5Point::SetDouble() {
   x = t4 * B_MUL4_E();
   z = w1.square();
   u = (w1 + z1).square() - (t4 + z);
-  t = (x1 + x1) -
-      (t4 * GoldilocksQuintic::FromUint64Array({4, 0, 0, 0, 0}) + z);
+  t = (x1 + x1) - (t4 * GoldilocksQuintic::FromUint64Array({4, 0, 0, 0, 0}) + z);
 }
 
 inline ECgFp5Point ECgFp5Point::Double() const {
@@ -582,8 +571,7 @@ inline void ECgFp5Point::SetMDouble(uint32_t n) {
   auto t4 = w1.square();
   auto t5 = z1.square();
   auto x_cur = t5.square() * B_MUL16_E();
-  auto w_cur = (x1 + x1) -
-               (t5 * GoldilocksQuintic::FromUint64Array({4, 0, 0, 0, 0}) + t4);
+  auto w_cur = (x1 + x1) - (t5 * GoldilocksQuintic::FromUint64Array({4, 0, 0, 0, 0}) + t4);
   auto z_cur = (w1 + z1).square() - (t4 + t5);
 
   for (uint32_t i = 2; i < n; ++i) {
@@ -726,7 +714,8 @@ inline WeierstrassPoint WeierstrassDouble(const WeierstrassPoint& p) {
   return WeierstrassPoint{x2, y2, false};
 }
 
-inline std::vector<WeierstrassPoint> PrecomputeWindow(const WeierstrassPoint& p, uint32_t windowBits) {
+inline std::vector<WeierstrassPoint> PrecomputeWindow(const WeierstrassPoint& p,
+                                                      uint32_t windowBits) {
   if (windowBits < 2) {
     throw std::runtime_error("windowBits must be >= 2");
   }
@@ -757,4 +746,3 @@ inline WeierstrassPoint MulAdd2(const WeierstrassPoint& a, const WeierstrassPoin
 }
 
 }  // namespace poseidon
-

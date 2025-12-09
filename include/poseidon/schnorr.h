@@ -1,13 +1,13 @@
 // Schnorr signature over ECgFp5 (header-only target).
 #pragma once
 
+#include <openssl/rand.h>
+
 #include <array>
 #include <limits>
 #include <optional>
 #include <stdexcept>
 #include <vector>
-
-#include <openssl/rand.h>
 
 #include "poseidon/ecgfp5.h"
 #include "poseidon/goldilocks_quintic_extension.h"
@@ -150,22 +150,21 @@ inline bool IsSchnorrSignatureValid(const GoldilocksQuintic& pk,
 inline bool Validate(const std::vector<uint8_t>& pk_bytes,
                      const std::vector<uint8_t>& hashed_msg_bytes,
                      const std::vector<uint8_t>& sig_bytes) {
-    if (pk_bytes.size() != GoldilocksQuintic::kBytes ||
-        hashed_msg_bytes.size() != GoldilocksQuintic::kBytes || sig_bytes.size() != 80) {
-      return false;
-    }
-    std::array<uint8_t, GoldilocksQuintic::kBytes> pk_arr{};
-    std::array<uint8_t, GoldilocksQuintic::kBytes> hm_arr{};
-    std::copy(pk_bytes.begin(), pk_bytes.end(), pk_arr.begin());
-    std::copy(hashed_msg_bytes.begin(), hashed_msg_bytes.end(), hm_arr.begin());
-    auto pk_opt = GoldilocksQuintic::FromCanonicalLittleEndian(pk_arr);
-    if (!pk_opt.has_value()) return false;
-    auto hm_opt = GoldilocksQuintic::FromCanonicalLittleEndian(hm_arr);
-    if (!hm_opt.has_value()) return false;
-    auto sig_opt = SchnorrSignature::FromBytes(sig_bytes);
-    if (!sig_opt.has_value()) return false;
-    return IsSchnorrSignatureValid(*pk_opt, *hm_opt, *sig_opt);
+  if (pk_bytes.size() != GoldilocksQuintic::kBytes ||
+      hashed_msg_bytes.size() != GoldilocksQuintic::kBytes || sig_bytes.size() != 80) {
+    return false;
+  }
+  std::array<uint8_t, GoldilocksQuintic::kBytes> pk_arr{};
+  std::array<uint8_t, GoldilocksQuintic::kBytes> hm_arr{};
+  std::copy(pk_bytes.begin(), pk_bytes.end(), pk_arr.begin());
+  std::copy(hashed_msg_bytes.begin(), hashed_msg_bytes.end(), hm_arr.begin());
+  auto pk_opt = GoldilocksQuintic::FromCanonicalLittleEndian(pk_arr);
+  if (!pk_opt.has_value()) return false;
+  auto hm_opt = GoldilocksQuintic::FromCanonicalLittleEndian(hm_arr);
+  if (!hm_opt.has_value()) return false;
+  auto sig_opt = SchnorrSignature::FromBytes(sig_bytes);
+  if (!sig_opt.has_value()) return false;
+  return IsSchnorrSignatureValid(*pk_opt, *hm_opt, *sig_opt);
 }
 
 }  // namespace poseidon
-

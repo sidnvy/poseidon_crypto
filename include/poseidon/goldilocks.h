@@ -46,8 +46,8 @@ class Goldilocks {
 
   Goldilocks operator+(const Goldilocks& rhs) const {
 #if POSEIDON_GOLDILOCKS_PORTABLE_128
-    __uint128_t s = static_cast<__uint128_t>(canonical()) +
-                    static_cast<__uint128_t>(rhs.canonical());
+    __uint128_t s =
+        static_cast<__uint128_t>(canonical()) + static_cast<__uint128_t>(rhs.canonical());
     s %= kMod;
     return Goldilocks(static_cast<uint64_t>(s));
 #else
@@ -290,8 +290,7 @@ inline std::vector<Goldilocks> ArrayFromCanonicalLittleEndianBytes(
   return out;
 }
 
-inline std::vector<uint8_t> ArrayToLittleEndianBytes(
-    const std::vector<Goldilocks>& elements) {
+inline std::vector<uint8_t> ArrayToLittleEndianBytes(const std::vector<Goldilocks>& elements) {
   std::vector<uint8_t> out;
   out.reserve(elements.size() * Goldilocks::kBytes);
   for (const auto& e : elements) {
@@ -310,4 +309,3 @@ inline std::vector<Goldilocks> Powers(const Goldilocks& base, size_t count) {
 }
 
 }  // namespace poseidon
-
