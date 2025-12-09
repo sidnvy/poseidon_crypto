@@ -1,0 +1,48 @@
+# Build artifacts
+build/
+build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+install_manifest.txt
+compile_commands.json
+Makefile
+Testing/
+_deps/
+.ninja_deps
+.ninja_log
+build.ninja
+rules.ninja
+
+# Binaries and libs
+*.o
+*.obj
+*.lo
+*.la
+*.a
+*.so
+*.so.*
+*.dylib
+*.dll
+*.exe
+*.out
+*.pdb
+*.lib
+
+# Coverage / profiling
+*.gcno
+*.gcda
+*.gcov
+*.prof
+*.profraw
+*.profdata
+
+# Editor/OS junk
+.DS_Store
+*.swp
+*.swo
+.idea/
+.vscode/
+*.tmp
+
+
