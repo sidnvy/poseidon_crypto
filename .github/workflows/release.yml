@@ -20,7 +20,7 @@ jobs:
           sudo apt-get install -y ninja-build libssl-dev
 
       - name: Configure
-        run: cmake -S . -B build -G Ninja
+        run: cmake -S . -B build -G Ninja -DPOSEIDON_BUILD_TESTS=ON -DPOSEIDON_BUILD_BENCHMARKS=ON
 
       - name: Build
         run: cmake --build build
